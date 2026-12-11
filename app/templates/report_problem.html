@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Участки, требующие мероприятий</h1>
+<p class="sub">Проблемный отчёт на контрольную дату. В перечень включаются участки, у которых
+  обследование не выполнялось, просрочено либо снижение сцепления не устранено дольше допустимого срока.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/reports/problem">
+    <div><label>Контрольная дата</label><input type="date" name="control_date" value="{{ control_date }}"></div>
+    <div><label>Допустимый срок устранения, сут</label><input type="number" name="threshold" min="1" max="365" value="{{ threshold }}"></div>
+    <button type="submit">Сформировать</button>
+    <a class="btn ghost" href="/reports/problem?control_date={{ control_date }}&threshold={{ threshold }}&format=csv">Выгрузить CSV</a>
+  </form>
+
+  <div class="alert note">
+    Условия отнесения записи к проблемным: отсутствие завершённого обследования участка;
+    превышение периодичности обследования элемента; последний замер ниже минимального уровня
+    при длительности неустранения более {{ threshold }} сут.
+  </div>
+
+  {% if rows %}
+  <table>
+    <thead><tr><th>Элемент</th><th class="num">Участок</th><th>Причина</th><th>Последнее обследование</th>
+      <th class="num">Сцепление</th><th class="num">Дней</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.element_code }}</td>
+        <td class="num">{{ r.section_no }}</td>
+        <td>{{ r.reason }}</td>
+        <td class="nowrap">{{ r.checked_on or '—' }}</td>
+        <td class="num">{{ '%.3f'|format(r.friction) if r.friction is not none else '—' }}</td>
+        <td class="num">{{ r.days if r.days is not none else '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted" style="font-size: 13px;">Всего записей: {{ rows|length }} на {{ control_date }}.</p>
+  {% else %}
+  <p class="empty">На контрольную дату проблемных участков нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

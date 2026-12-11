@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ element.code }} — {{ element.name }}</h1>
+<p class="sub">{{ element.kind }}, покрытие: {{ element.surface }}, длина {{ element.length_m }} м,
+  периодичность обследования {{ element.period_days }} сут.</p>
+
+<div class="grid c2">
+  <div class="card">
+    <h2 class="mt0">Участки</h2>
+    <table>
+      <thead><tr><th>№</th><th class="num">Начало, м</th><th class="num">Конец, м</th>
+        <th class="num">Длина, м</th><th>Последний замер</th><th class="num">Сцепление</th><th>Категория</th></tr></thead>
+      <tbody>
+      {% for s in sections %}
+        <tr>
+          <td>{{ s.number }}</td>
+          <td class="num">{{ s.start_m }}</td>
+          <td class="num">{{ s.end_m }}</td>
+          <td class="num">{{ s.end_m - s.start_m }}</td>
+          <td class="nowrap">{{ s.checked_on or '—' }}</td>
+          <td class="num">{{ '%.3f'|format(s.friction) if s.friction is not none else '—' }}</td>
+          <td>{% if s.category %}<span class="badge {{ s.category|catclass }}">{{ s.category }}</span>{% else %}<span class="muted">нет данных</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Добавить участок</h2>
+    <form class="inline" method="post" action="/elements/{{ element.id }}/sections">
+      <div><label>Номер</label><input type="number" name="number" min="1" value="{{ next_number }}" required></div>
+      <div><label>Начало, м</label><input type="number" name="start_m" min="0" value="{{ next_start }}" required></div>
+      <div><label>Конец, м</label><input type="number" name="end_m" min="1" value="{{ element.length_m }}" required></div>
+      <button type="submit">Добавить</button>
+    </form>
+    <p class="muted" style="font-size: 13px; margin-bottom: 0;">
+      Начало должно быть меньше конца, участок не может выходить за длину элемента или пересекаться с существующим.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="mt0">Обследования элемента</h2>
+    {% if inspections %}
+    <table>
+      <thead><tr><th>Дата</th><th>Прибор</th><th>Исполнитель</th><th>Статус</th></tr></thead>
+      <tbody>
+      {% for r in inspections %}
+        <tr>
+          <td class="nowrap"><a href="/inspections/{{ r.id }}">{{ r.conducted_on }}</a></td>
+          <td>{{ r.device }}</td>
+          <td>{{ r.employee }}</td>
+          <td><span class="badge {{ r.status|statusclass }}">{{ r.status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Обследований не зарегистрировано.</p>
+    {% endif %}
+
+    {% if defects %}
+    <h2>Открытые несоответствия</h2>
+    <table>
+      <thead><tr><th>Участок</th><th>Выявлено</th><th class="num">Сцепление</th><th>Состояние</th></tr></thead>
+      <tbody>
+      {% for d in defects %}
+        <tr>
+          <td>{{ d.section_no }}</td>
+          <td class="nowrap">{{ d.detected_on }}</td>
+          <td class="num">{{ '%.3f'|format(d.friction) }}</td>
+          <td><span class="badge {{ d.defect_status|statusclass }}">{{ d.defect_status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+    <p class="mt16"><a class="btn" href="/inspections/new?element_id={{ element.id }}">Новое обследование</a></p>
+  </div>
+</div>
+{% endblock %}

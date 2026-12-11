@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Мероприятия</h1>
+<p class="sub">Работы по устранению несоответствий. Мероприятие подтверждается только повторным замером
+  не ниже уровня планирования работ.</p>
+
+<div class="card">
+  {% if orders %}
+  <table>
+    <thead><tr><th class="num">№</th><th>Элемент</th><th class="num">Участок</th><th>Выявлено</th>
+      <th>Исполнитель</th><th>План</th><th>Выполнено</th><th>Состояние</th><th></th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="num">{{ o.id }}</td>
+        <td><a href="/elements/{{ o.element_id }}">{{ o.element_code }}</a></td>
+        <td class="num">{{ o.section_no }}</td>
+        <td class="nowrap">{{ o.detected_on }}</td>
+        <td>{{ o.employee }}</td>
+        <td class="nowrap">{{ o.planned_on }}</td>
+        <td class="nowrap">{{ o.done_on or '—' }}</td>
+        <td><span class="badge {{ o.status|statusclass }}">{{ o.status }}</span></td>
+        <td class="right">
+          {% if o.status == 'назначено' %}
+          <form class="inline" method="post" action="/work-orders/{{ o.id }}/done">
+            <div><label>Дата выполнения</label><input type="date" name="done_on" value="{{ o.planned_on }}"></div>
+            <button type="submit" class="small">Выполнено</button>
+          </form>
+          {% elif o.status == 'выполнено' %}
+            {% if o.rechecks %}
+            <form class="inline" method="post" action="/work-orders/{{ o.id }}/confirm">
+              <div><label>Повторный замер</label>
+                <select name="recheck_measurement_id">
+                  {% for r in o.rechecks %}
+                  <option value="{{ r.id }}">{{ r.checked_on }}, {{ '%.3f'|format(r.friction) }}, {{ r.category }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <button type="submit" class="small">Подтвердить</button>
+            </form>
+            {% else %}
+            <span class="muted" style="font-size: 13px;">нет повторного замера</span>
+            {% endif %}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Мероприятий нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

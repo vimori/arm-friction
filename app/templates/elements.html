@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Элементы аэродрома</h1>
+<p class="sub">Справочник элементов и участков. Фильтр по типу и поиск по коду или наименованию применяются совместно.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/elements">
+    <div>
+      <label>Тип элемента</label>
+      <select name="kind">
+        <option value="">все</option>
+        {% for k in ['ИВПП', 'РД', 'МС'] %}
+        <option value="{{ k }}" {% if kind == k %}selected{% endif %}>{{ k }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grow">
+      <label>Поиск по коду или наименованию</label>
+      <input type="text" name="q" value="{{ q or '' }}" placeholder="например, РД-1" style="width: 100%; max-width: 360px;">
+    </div>
+    <button type="submit">Применить</button>
+    <a class="btn ghost" href="/elements">Сбросить</a>
+  </form>
+
+  {% if elements %}
+  <table>
+    <thead>
+      <tr><th>Код</th><th>Тип</th><th>Наименование</th><th>Покрытие</th>
+          <th class="num">Длина, м</th><th class="num">Участков</th><th>Последнее обследование</th></tr>
+    </thead>
+    <tbody>
+    {% for r in elements %}
+      <tr>
+        <td><a href="/elements/{{ r.id }}"><b>{{ r.code }}</b></a></td>
+        <td>{{ r.kind }}</td>
+        <td>{{ r.name }}</td>
+        <td>{{ r.surface }}</td>
+        <td class="num">{{ r.length_m }}</td>
+        <td class="num">{{ r.sections }}</td>
+        <td class="nowrap">{{ r.last_check or 'нет данных' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">По заданным условиям элементов не найдено. Измените фильтр или очистите поиск.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Поиск</h1>
+<p class="sub">Поиск элементов по коду или наименованию и участков по номеру.
+  Результаты двух выборок показываются совместно.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/search">
+    <div class="grow">
+      <label>Строка поиска</label>
+      <input type="text" name="q" value="{{ q or '' }}" placeholder="РД-2 или 3" style="width: 100%; max-width: 420px;">
+    </div>
+    <button type="submit">Найти</button>
+    <a class="btn ghost" href="/search">Сбросить</a>
+  </form>
+
+  {% if q %}
+    <h2>Элементы</h2>
+    {% if elements %}
+    <table>
+      <thead><tr><th>Код</th><th>Тип</th><th>Наименование</th><th>Покрытие</th><th class="num">Длина, м</th></tr></thead>
+      <tbody>
+      {% for r in elements %}
+        <tr><td><a href="/elements/{{ r.id }}">{{ r.code }}</a></td><td>{{ r.kind }}</td>
+          <td>{{ r.name }}</td><td>{{ r.surface }}</td><td class="num">{{ r.length_m }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="empty">Элементы не найдены.</p>{% endif %}
+
+    <h2>Участки</h2>
+    {% if sections %}
+    <table>
+      <thead><tr><th>Элемент</th><th class="num">Участок</th><th class="num">Начало, м</th>
+        <th class="num">Конец, м</th><th>Последний замер</th><th>Категория</th></tr></thead>
+      <tbody>
+      {% for r in sections %}
+        <tr><td><a href="/elements/{{ r.element_id }}">{{ r.element_code }}</a></td>
+          <td class="num">{{ r.number }}</td><td class="num">{{ r.start_m }}</td><td class="num">{{ r.end_m }}</td>
+          <td class="nowrap">{{ r.checked_on or '—' }}</td>
+          <td>{% if r.category %}<span class="badge {{ r.category|catclass }}">{{ r.category }}</span>{% else %}<span class="muted">нет данных</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="empty">Участки не найдены. Проверьте номер участка.</p>{% endif %}
+  {% else %}
+    <p class="empty">Введите код элемента или номер участка.</p>
+  {% endif %}
+</div>
+{% endblock %}

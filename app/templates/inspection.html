@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Обследование № {{ insp.id }} — {{ insp.element_code }}</h1>
+<p class="sub">{{ insp.conducted_at }} · {{ insp.device }} · {{ insp.employee }} ·
+  поверхность: {{ insp.surface_state }}, воздух {{ insp.air_temp }} °C, покрытие {{ insp.surface_temp }} °C
+  <span class="badge {{ insp.status|statusclass }}">{{ insp.status }}</span></p>
+
+{% if levels %}
+<div class="alert note">
+  Действующий норматив: {{ levels.source }}, скорость {{ levels.speed_kmh }} км/ч,
+  уровни — новой поверхности {{ '%.3f'|format(levels.level_new) }},
+  планирования работ {{ '%.3f'|format(levels.level_plan) }},
+  минимальный {{ '%.3f'|format(levels.level_min) }}.
+</div>
+{% endif %}
+
+<div class="card">
+  <h2 class="mt0">Результаты замеров</h2>
+  {% if insp.status == 'черновик' %}
+  <form method="post" action="/inspections/{{ insp.id }}/measure">
+    <table>
+      <thead><tr><th>Участок</th><th class="num">Границы, м</th>
+        <th>Направление A: сцепление / скорость</th><th>Направление B: сцепление / скорость</th></tr></thead>
+      <tbody>
+      {% for s in sections %}
+        <tr>
+          <td><b>{{ s.number }}</b></td>
+          <td class="num nowrap">{{ s.start_m }}–{{ s.end_m }}</td>
+          {% for d in ['A', 'B'] %}
+          <td>
+            <input type="number" name="f_{{ s.id }}_{{ d }}" step="0.001" min="0" max="1"
+                   value="{{ s.meas[d].friction if s.meas[d] else '' }}" placeholder="0.000" style="width: 92px;">
+            <input type="number" name="v_{{ s.id }}_{{ d }}" step="1" min="1" max="120"
+                   value="{{ s.meas[d].speed_kmh if s.meas[d] else default_speed }}" style="width: 74px;">
+          </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="mt16"><button type="submit">Сохранить замеры</button></p>
+    <p class="muted" style="font-size: 13px; margin-bottom: 0;">
+      Пустое поле означает, что замер по данному направлению не выполнялся. Норматив и категория
+      определяются автоматически по типу прибора, скорости, типу элемента и дате обследования.</p>
+  </form>
+  {% else %}
+  <table>
+    <thead><tr><th>Участок</th><th class="num">Границы, м</th><th>Направление</th>
+      <th class="num">Скорость</th><th class="num">Сцепление</th><th>Категория</th></tr></thead>
+    <tbody>
+    {% for s in sections %}
+      {% for d in ['A', 'B'] %}
+      {% if s.meas[d] %}
+      <tr>
+        <td>{{ s.number }}</td>
+        <td class="num nowrap">{{ s.start_m }}–{{ s.end_m }}</td>
+        <td>{{ d }}</td>
+        <td class="num">{{ s.meas[d].speed_kmh }}</td>
+        <td class="num">{{ '%.3f'|format(s.meas[d].friction) }}</td>
+        <td><span class="badge {{ s.meas[d].category|catclass }}">{{ s.meas[d].category }}</span></td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+
+{% if summary %}
+<div class="grid c4">
+  {% for r in summary %}
+  <div class="card">
+    <div class="metric">{{ r.n }}</div>
+    <div class="metric-label">{{ r.category }}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if insp.status == 'черновик' %}
+<div class="card">
+  <h2 class="mt0">Завершение обследования</h2>
+  <p class="muted">Завершить обследование можно только при наличии замеров по всем участкам элемента.
+    После завершения результаты не редактируются.</p>
+  <form class="inline" method="post" action="/inspections/{{ insp.id }}/complete">
+    <button type="submit">Завершить обследование</button>
+  </form>
+  <form class="inline mt16" method="post" action="/inspections/{{ insp.id }}/delete"
+        onsubmit="return confirm('Удалить черновик обследования вместе с замерами?');">
+    <button type="submit" class="danger">Удалить черновик</button>
+  </form>
+</div>
+{% elif insp.status == 'завершено' %}
+<div class="card">
+  <h2 class="mt0">Утверждение</h2>
+  <p class="muted">Утверждённое обследование служит основанием для отчётности и не изменяется.</p>
+  <form class="inline" method="post" action="/inspections/{{ insp.id }}/approve">
+    <button type="submit">Утвердить обследование</button>
+  </form>
+</div>
+{% endif %}
+
+<p><a class="btn ghost" href="/inspections">К журналу обследований</a></p>
+{% endblock %}

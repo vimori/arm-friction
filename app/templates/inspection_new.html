@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Регистрация обследования</h1>
+<p class="sub">Обследование создаётся в состоянии «черновик»; результаты замеров вводятся на следующем экране.</p>
+
+<div class="card">
+  {% if devices %}
+  <form method="post" action="/inspections">
+    <div class="grid c2">
+      <div>
+        <label>Элемент аэродрома</label>
+        <select name="element_id" required style="width: 100%;">
+          {% for e in elements %}
+          <option value="{{ e.id }}" {% if selected_element == e.id %}selected{% endif %}>{{ e.code }} — {{ e.name }} ({{ e.kind }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Средство измерения</label>
+        <select name="device_id" required style="width: 100%;">
+          {% for d in devices %}
+          <option value="{{ d.id }}">{{ d.kind }}, {{ d.model }}, зав. № {{ d.serial_no }} (поверка до {{ d.valid_until }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Дата и время</label>
+        <input type="datetime-local" name="conducted_at" value="{{ default_dt }}" required style="width: 100%;">
+      </div>
+      <div>
+        <label>Исполнитель</label>
+        <select name="employee_id" required style="width: 100%;">
+          {% for p in employees %}
+          <option value="{{ p.id }}">{{ p.full_name }}, {{ p.position }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Состояние поверхности</label>
+        <select name="surface_state" style="width: 100%;">
+          {% for s in ['сухая', 'влажная', 'мокрая', 'слякоть', 'снег', 'лёд'] %}
+          <option value="{{ s }}">{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Слой воды, мм</label>
+        <input type="number" name="water_mm" step="0.1" min="0" max="10" value="0" style="width: 100%;">
+      </div>
+      <div>
+        <label>Температура воздуха, °C</label>
+        <input type="number" name="air_temp" step="0.1" min="-50" max="50" value="0" style="width: 100%;">
+      </div>
+      <div>
+        <label>Температура покрытия, °C</label>
+        <input type="number" name="surface_temp" step="0.1" min="-50" max="70" value="0" style="width: 100%;">
+      </div>
+    </div>
+    <p class="mt16"><button type="submit">Создать обследование</button>
+      <a class="btn ghost" href="/inspections">Отмена</a></p>
+  </form>
+  <p class="muted" style="font-size: 13px; margin-bottom: 0;">
+    В списке доступны только средства измерения с поверкой, действующей на текущую дату.
+    Прибор без действующей поверки не может быть выбран.</p>
+  {% else %}
+  <div class="alert err">Нет ни одного средства измерения с действующей поверкой. Обратитесь к лицу,
+    ответственному за метрологическое обеспечение.</div>
+  <p><a class="btn ghost" href="/inspections">Вернуться к журналу</a></p>
+  {% endif %}
+</div>
+{% endblock %}

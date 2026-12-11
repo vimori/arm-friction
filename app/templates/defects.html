@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Несоответствия</h1>
+<p class="sub">Записи о снижении сцепления ниже минимального уровня. Создаются автоматически при вводе замера.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/defects">
+    <div>
+      <label>Состояние</label>
+      <select name="status">
+        <option value="">открытые и в работе</option>
+        {% for s in ['открыто', 'в работе', 'устранено', 'отменено'] %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Применить</button>
+    <a class="btn ghost" href="/defects">Сбросить</a>
+  </form>
+
+  {% if defects %}
+  <table>
+    <thead><tr><th class="num">№</th><th>Элемент</th><th class="num">Участок</th><th>Выявлено</th>
+      <th class="num">Сцепление</th><th>Состояние</th><th>Мероприятие</th><th></th></tr></thead>
+    <tbody>
+    {% for d in defects %}
+      <tr>
+        <td class="num">{{ d.id }}</td>
+        <td><a href="/elements/{{ d.element_id }}">{{ d.element_code }}</a></td>
+        <td class="num">{{ d.section_no }}</td>
+        <td class="nowrap">{{ d.detected_on }}</td>
+        <td class="num">{{ '%.3f'|format(d.friction) }}</td>
+        <td><span class="badge {{ d.defect_status|statusclass }}">{{ d.defect_status }}</span></td>
+        <td>{{ d.work_status or 'не назначено' }}{% if d.planned_on %} · {{ d.planned_on }}{% endif %}</td>
+        <td class="right">
+          {% if not d.work_order_id and d.defect_status in ['открыто', 'в работе'] %}
+          <form class="inline" method="post" action="/defects/{{ d.id }}/order">
+            <div><label>Исполнитель</label>
+              <select name="employee_id">
+                {% for p in employees %}<option value="{{ p.id }}">{{ p.full_name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div><label>Плановая дата</label><input type="date" name="planned_on" value="{{ default_plan }}"></div>
+            <button type="submit" class="small">Назначить</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Несоответствий с указанным состоянием нет.</p>
+  {% endif %}
+</div>
+{% endblock %}

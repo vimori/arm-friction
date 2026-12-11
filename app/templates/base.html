@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} — АРМ контроля сцепления</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">АРМ контроля фрикционных характеристик рулёжных дорожек</div>
+  <nav>
+    <a href="/">Обзор</a>
+    <a href="/elements">Элементы</a>
+    <a href="/inspections">Обследования</a>
+    <a href="/defects">Несоответствия</a>
+    <a href="/work-orders">Мероприятия</a>
+    <a href="/reports/state">Отчёты</a>
+    <a href="/search">Поиск</a>
+  </nav>
+</header>
+<main class="container">
+  {% if msg %}<div class="alert ok">{{ msg }}</div>{% endif %}
+  {% if err %}<div class="alert err">{{ err }}</div>{% endif %}
+  {% if note %}<div class="alert note">{{ note }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Аэродромная служба · автоматизированное рабочее место инженера по контролю состояния покрытий</footer>
+</body>
+</html>

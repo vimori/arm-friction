@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Итоги контроля за период</h1>
+<p class="sub">Сводный отчёт по элементам: число обследований и замеров, среднее сцепление,
+  доля замеров ниже минимального уровня, число несоответствий. Итоговая строка рассчитывается
+  по тем же правилам, что и строки элементов.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/reports/summary">
+    <div><label>Начало периода</label><input type="date" name="date_from" value="{{ date_from }}"></div>
+    <div><label>Конец периода</label><input type="date" name="date_to" value="{{ date_to }}"></div>
+    <button type="submit">Сформировать</button>
+    <a class="btn ghost" href="/reports/summary?date_from={{ date_from }}&date_to={{ date_to }}&format=xlsx">Выгрузить XLSX</a>
+  </form>
+
+  {% if rows %}
+  <table>
+    <thead><tr><th>Элемент</th><th>Тип</th><th class="num">Обследований</th><th class="num">Замеров</th>
+      <th class="num">Среднее</th><th class="num">Не ниже минимума, %</th><th class="num">Несоответствий</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr {% if r.element == 'ИТОГО' %}style="font-weight: 600; background: #f7f9fb;"{% endif %}>
+        <td>{{ r.element }}</td>
+        <td>{{ r.kind or '' }}</td>
+        <td class="num">{{ r.inspections }}</td>
+        <td class="num">{{ r.measurements }}</td>
+        <td class="num">{{ '%.3f'|format(r.avg_friction) }}</td>
+        <td class="num">{{ '%.1f'|format(100 - r.bad_percent) }}</td>
+        <td class="num">{{ r.defects }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted" style="font-size: 13px;">Период: {{ date_from }} — {{ date_to }}.
+    Замеры в состоянии «черновик» не учитываются.</p>
+  {% else %}
+  <p class="empty">За указанный период обследований нет. Проверьте границы периода.</p>
+  {% endif %}
+</div>
+{% endblock %}

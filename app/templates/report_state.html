@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Текущее состояние покрытий</h1>
+<p class="sub">Оперативный отчёт: последний завершённый замер по каждому участку.
+  Отчёт показывает, где требуется вмешательство, и какие участки не имеют данных.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/reports/state">
+    <div>
+      <label>Тип элемента</label>
+      <select name="kind">
+        <option value="">все</option>
+        {% for k in ['ИВПП', 'РД', 'МС'] %}
+        <option value="{{ k }}" {% if kind == k %}selected{% endif %}>{{ k }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Категория</label>
+      <select name="category">
+        <option value="">все</option>
+        {% for c in ['норма', 'планирование работ', 'недопустимо'] %}
+        <option value="{{ c }}" {% if category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit">Сформировать</button>
+    <a class="btn ghost" href="/reports/state?kind={{ kind or '' }}&category={{ category or '' }}&format=csv">Выгрузить CSV</a>
+  </form>
+
+  {% if rows %}
+  <table>
+    <thead><tr><th>Элемент</th><th>Тип</th><th class="num">Участок</th><th>Обследовано</th>
+      <th class="num">Сцепление</th><th>Категория</th><th>Несоответствие</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.element_code }}</td>
+        <td>{{ r.element_kind }}</td>
+        <td class="num">{{ r.section_no }}</td>
+        <td class="nowrap">{{ r.checked_on or '—' }}</td>
+        <td class="num">{{ '%.3f'|format(r.friction) if r.friction is not none else '—' }}</td>
+        <td>{% if r.category %}<span class="badge {{ r.category|catclass }}">{{ r.category }}</span>{% else %}<span class="muted">нет данных</span>{% endif %}</td>
+        <td>{{ r.defect_status or '—' }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted" style="font-size: 13px;">Всего записей: {{ rows|length }}.</p>
+  {% else %}
+  <p class="empty">По заданным условиям данных нет. Измените фильтр.</p>
+  {% endif %}
+</div>
+{% endblock %}

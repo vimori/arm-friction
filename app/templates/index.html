@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Текущее состояние покрытий</h1>
+<p class="sub">Сводка на {{ today }}. Учитываются только завершённые и утверждённые обследования.</p>
+
+<div class="grid c4">
+  <div class="card">
+    <div class="metric">{{ counters.elements }}</div>
+    <div class="metric-label">элементов аэродрома</div>
+  </div>
+  <div class="card">
+    <div class="metric">{{ counters.sections }}</div>
+    <div class="metric-label">участков в учёте</div>
+  </div>
+  <div class="card">
+    <div class="metric bad">{{ counters.open_defects }}</div>
+    <div class="metric-label">открытых несоответствий</div>
+  </div>
+  <div class="card">
+    <div class="metric warn">{{ counters.orders }}</div>
+    <div class="metric-label">назначенных мероприятий</div>
+  </div>
+</div>
+
+<div class="grid c2">
+  <div class="card">
+    <h2 class="mt0">Участки ниже минимального уровня</h2>
+    {% if problem_sections %}
+    <table>
+      <thead><tr><th>Элемент</th><th>Участок</th><th>Обследовано</th><th class="num">Сцепление</th><th>Несоответствие</th></tr></thead>
+      <tbody>
+      {% for r in problem_sections %}
+        <tr>
+          <td><a href="/elements/{{ r.element_id }}">{{ r.element_code }}</a></td>
+          <td>{{ r.section_no }}</td>
+          <td class="nowrap">{{ r.checked_on }}</td>
+          <td class="num">{{ '%.3f'|format(r.friction) }}</td>
+          <td><span class="badge {{ r.defect_status|statusclass }}">{{ r.defect_status or '—' }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Участков ниже минимального уровня нет.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2 class="mt0">Последние обследования</h2>
+    {% if inspections %}
+    <table>
+      <thead><tr><th>Дата</th><th>Элемент</th><th>Исполнитель</th><th>Статус</th></tr></thead>
+      <tbody>
+      {% for r in inspections %}
+        <tr>
+          <td class="nowrap"><a href="/inspections/{{ r.id }}">{{ r.conducted_on }}</a></td>
+          <td>{{ r.element_code }}</td>
+          <td>{{ r.employee }}</td>
+          <td><span class="badge {{ r.status|statusclass }}">{{ r.status }}</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="empty">Обследований пока нет.</p>
+    {% endif %}
+    <p class="mt16"><a class="btn" href="/inspections/new">Зарегистрировать обследование</a></p>
+  </div>
+</div>
+{% endblock %}

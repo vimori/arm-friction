@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Обследования</h1>
+<p class="sub">Журнал обследований. Фильтры применяются совместно, сортировка — по дате обследования.</p>
+
+<div class="card">
+  <form class="inline toolbar" method="get" action="/inspections">
+    <div>
+      <label>Состояние</label>
+      <select name="status">
+        <option value="">все</option>
+        {% for s in ['черновик', 'завершено', 'утверждено'] %}
+        <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grow">
+      <label>Элемент (код)</label>
+      <input type="text" name="element" value="{{ element or '' }}" placeholder="например, РД" style="width: 220px;">
+    </div>
+    <button type="submit">Применить</button>
+    <a class="btn ghost" href="/inspections">Сбросить</a>
+    <a class="btn" href="/inspections/new">Новое обследование</a>
+  </form>
+
+  {% if inspections %}
+  <table>
+    <thead><tr><th class="num">№</th><th>Дата и время</th><th>Элемент</th><th>Прибор</th>
+      <th>Исполнитель</th><th class="num">Замеров</th><th>Статус</th></tr></thead>
+    <tbody>
+    {% for r in inspections %}
+      <tr>
+        <td class="num">{{ r.id }}</td>
+        <td class="nowrap"><a href="/inspections/{{ r.id }}">{{ r.conducted_at }}</a></td>
+        <td>{{ r.element_code }}</td>
+        <td>{{ r.device }}</td>
+        <td>{{ r.employee }}</td>
+        <td class="num">{{ r.measurements }}</td>
+        <td><span class="badge {{ r.status|statusclass }}">{{ r.status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Обследований по заданным условиям не найдено.</p>
+  {% endif %}
+</div>
+{% endblock %}
